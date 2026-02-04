@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Winter Past Simple Flyers</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* ОСНОВНОЙ СТИЛЬ */
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  font-family: 'Caveat', cursive; 
+  user-select: none;
+}
+
+body {
+  background: url('https://i.postimg.cc/mZVKm5KG/Generated_Image_January_30_2026_12_37AM_(1).png') center/cover no-repeat;
+}
+
+/* ЛЕТАЮЩИЕ ОТКРЫТКИ */
+.item {
+  width: 260px;
+  height: 186px;
+  background-image: url('https://i.postimg.cc/BQ6kkCG0/Generated_Image_January_30_2026_12_38AM_(1)_2.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  position: absolute;
+  cursor: pointer;
+  z-index: 50;
+  transition: transform 0.2s; /* Плавность только для ховера */
+  filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3));
+  /* Скрываем до начала JS расчетов */
+  left: -1000px;
+}
+
+.item:hover {
+  filter: drop-shadow(0 0 20px gold);
+  transform: scale(1.1);
+  z-index: 100 !important;
+}
+
+/* КНОПКА СТАРТ */
+.start-btn {
+  position: absolute;
+  top: 25%; 
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 48px; 
+  padding: 15px 60px;
+  cursor: pointer;
+  border: none;
+  border-radius: 60px;
+  background: linear-gradient(135deg, #ff5c5c, #d62929);
+  color: white;
+  box-shadow: 0 0 25px rgba(0,0,0,0.5);
+  animation: pulseBtn 2s infinite;
+  z-index: 200;
+  font-weight: 700;
+  font-family: 'Caveat', cursive;
+}
+
+@keyframes pulseBtn {
+  0% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.05); box-shadow: 0 0 35px rgba(255, 92, 92, 0.8); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+/* МОДАЛЬНОЕ ОКНО ВОПРОСА */
+#questionBox {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  
+  width: min(90vw, 1100px);
+  aspect-ratio: 2.1;
+  
+  background: url('https://i.postimg.cc/MHvTnjgH/Generated-Image-January-31-2026-12-19AM.png') no-repeat center center;
+  background-size: 100% 100%;
+  
+  padding: 12% 16%; 
+  box-sizing: border-box;
+  
+  display: none;
+  z-index: 400;
+  
+  border: none;
+  background-color: transparent;
+  
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; 
+  align-items: center;     
+}
+
+/* Текст вопроса */
+.question-text {
+  font-size: clamp(18px, 3vmin, 32px);
+  color: #3e2723;
+  margin-bottom: 2vmin; 
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+  line-height: 1.2;
+  width: 100%;
+  text-align: center;
+}
+
+.options-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1vmin;
+  width: 100%;
+  max-width: 80%;
+  align-items: center;
+}
+
+.option-btn {
+  background: rgba(255, 255, 255, 0.65); 
+  border: 2px solid #5d4037;
+  padding: 0.5vmin 2vmin;
+  font-size: clamp(14px, 2.2vmin, 24px); 
+  border-radius: 2vmin;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #3e2723;
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  width: 100%;
+}
+
+.option-btn:hover {
+  background: #5d4037;
+  color: #fff;
+  transform: scale(1.02);
+}
+
+.correct-anim {
+  background: #2e7d32 !important;
+  color: white !important;
+  border-color: #1b5e20 !important;
+  animation: popSuccess 0.3s ease;
+}
+
+.wrong-anim {
+  background: #c62828 !important;
+  color: white !important;
+  animation: shake 0.4s ease;
+}
+
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  50% { transform: translateX(10px); }
+  75% { transform: translateX(-10px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes popSuccess {
+  50% { transform: scale(1.1); }
+}
+
+/* ЭКРАН ПОБЕДЫ */
+#finalOverlay {
+  position: absolute;
+  top:0; left:0;
+  width:100%; height:100%;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  z-index: 500;
+}
+
+#finalText {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  
+  color: #FFD700;
+  font-size: 100px;
+  font-weight: 700;
+  text-shadow: 0 0 25px #ff4500;
+  font-family: 'Caveat', cursive;
+  opacity: 0;
+  transition: opacity 1s ease-in; /* Ускорили появление текста */
+  z-index: 502;
+  text-align: center;
+}
+
+#finalOverlay canvas { 
+  position: absolute; 
+  top:0; left:0; 
+  width:100%; height:100%; 
+  pointer-events: none; 
+  z-index: 501; 
+}
+</style>
+</head>
+<body>
+
+<div class="start-btn" id="startBtn">START GAME</div>
+
+<div id="questionBox" style="display:none;">
+  <div class="question-text" id="qText"></div>
+  <div class="options-container" id="qOptions"></div>
+</div>
+
+<div id="finalOverlay">
+  <div id="finalText">Excellent!</div>
+</div>
+
+<script>
+// Данные для заданий
+let taskData = [
+  { 
+    text: "We suddenly ___ (hear) a strange noise.", 
+    options: ["heard", "hear", "hearing"], 
+    correct: 0 
+  },
+  { 
+    text: "She ___ (wake) up early, ___ (go) outside and ___ (see) snow everywhere.", 
+    options: ["waked / goed / seed", "woke / went / saw", "wake / go / see"], 
+    correct: 1 
+  },
+  { 
+    text: "He ___ (win) the game and felt very happy.", 
+    options: ["winned", "wins", "won"], 
+    correct: 2 
+  },
+  { 
+    text: "Kate ___ (drink) tea and then ___ (fall) asleep.", 
+    options: ["drank / fell", "drink / fall", "drunk / fallen"], 
+    correct: 0 
+  },
+  { 
+    text: "Greg ___ (find) his keys and ___ (put) them in his pocket.", 
+    options: ["find / put", "found / putted", "found / put"], 
+    correct: 2 
+  },
+  { 
+    text: "I ___ (choose) the wrong answer in the test.", 
+    options: ["chose", "choosed", "chosen"], 
+    correct: 0 
+  },
+  { 
+    text: "Holly ___ (forget) her homework at home.", 
+    options: ["forgetted", "forgot", "forgotten"], 
+    correct: 1 
+  },
+  { 
+    text: "I ___ (lose) my phone, ___ (feel) very upset and ___ (buy) a new one.", 
+    options: ["lost / felt / bought", "losed / feeled / buyed", "lost / feel / buy"], 
+    correct: 0 
+  },
+  { 
+    text: "We ___ (take) a bus, ___ (meet) our friends and ___ (have) a great day.", 
+    options: ["taked / met / had", "taken / meet / have", "took / met / had"], 
+    correct: 2 
+  },
+  { 
+    text: "I ___ (make) a card and ___ (give) it to my friend.", 
+    options: ["made / gave", "maked / gived", "made / given"], 
+    correct: 0 
+  },
+  { 
+    text: "They ___ (come) home late and ___ (feel) very tired.", 
+    options: ["come / feel", "came / felt", "comed / feeled"], 
+    correct: 1 
+  },
+  { 
+    text: "Pit ___ (take) his bag and ___ (leave) the house.", 
+    options: ["took / leaved", "took / left", "taken / left"], 
+    correct: 1 
+  }
+];
+
+let items = []; 
+let currentItem = null; 
+let completed = 0;
+let currentTaskIndex = 0;
+
+function formatTextWithBreaks(text) {
+  const limit = 35;
+  let words = text.split(' ');
+  let currentLine = '';
+  let formatted = '';
+  
+  words.forEach(word => {
+    if ((currentLine + word).length > limit) {
+      formatted += currentLine.trim() + '<br>';
+      currentLine = word + ' ';
+    } else {
+      currentLine += word + ' ';
+    }
+  });
+  formatted += currentLine.trim();
+  return formatted;
+}
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+
+function createItem(index, total){
+  const item = document.createElement("div");
+  item.className = "item";
+  
+  // Равномерное распределение
+  item.angle = (index / total) * Math.PI * 2;
+  
+  // Одинаковая скорость
+  item.speed = 0.0025; 
+  
+  item.addEventListener("click", () => {
+    currentItem = item;
+    stopMovement();
+    openQuestion();
+  });
+  
+  document.body.appendChild(item);
+  items.push(item);
+
+  // Функция движения
+  function move(){
+    item.angle += item.speed;
+    
+    // --- УМНЫЙ РАСЧЕТ МАСШТАБА И ГРАНИЦ ---
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    
+    // Центр сердца на 45% высоты экрана
+    const cx = w / 2;
+    const cy = h * 0.45; 
+    
+    // Половинки размеров картинки
+    const halfItemW = 130 + 10; 
+    const halfItemH = 93 + 10;
+    
+    // 1. Проверяем нижнюю границу
+    const maxScaleDown = (h - cy - halfItemH) / 17;
+    
+    // 2. Проверяем верхнюю границу
+    const maxScaleUp = (cy - halfItemH) / 12;
+    
+    // 3. Проверяем бока
+    const maxScaleSide = (w / 2 - halfItemW) / 16;
+    
+    // Выбираем самый строгий (маленький) масштаб, но не больше 28
+    let scale = Math.min(maxScaleDown, maxScaleUp, maxScaleSide, 28);
+    // Защита от слишком маленького масштаба на микро-экранах
+    if(scale < 8) scale = 8;
+
+    const t = item.angle;
+    
+    // Формула сердца
+    const hx = 16 * Math.pow(Math.sin(t), 3);
+    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+    
+    // Позиционирование с учетом размеров картинки
+    const x = cx + hx * scale - 130; 
+    const y = cy + hy * scale - 93; 
+    
+    item.style.left = x + "px";
+    item.style.top = y + "px";
+    
+    // Z-index для глубины
+    item.style.zIndex = Math.floor(y);
+
+    item._frame = requestAnimationFrame(move);
+  }
+  move();
+}
+
+function stopMovement(){ items.forEach(i => cancelAnimationFrame(i._frame)); }
+function resumeMovement(){
+  // Хак для возобновления, так как move внутри замыкания
+  // В данной версии лучше пересоздать элементы или использовать хак с сохранением функции
+  // Но для простоты: мы удаляем currentItem, а остальные... продолжают? 
+  // Нет, stopMovement останавливает всё. 
+  // Нам нужно перезапустить анимацию для оставшихся.
+}
+
+// ПЕРЕОПРЕДЕЛЯЕМ createItem ДЛЯ КОРРЕКТНОЙ РАБОТЫ resumeMovement
+const oldCreateItem = createItem;
+createItem = function(index, total) {
+    const item = document.createElement("div");
+    item.className = "item";
+    item.angle = (index / total) * Math.PI * 2;
+    item.speed = 0.0025; 
+    
+    item.addEventListener("click", () => {
+        currentItem = item;
+        stopMovement();
+        openQuestion();
+    });
+    
+    document.body.appendChild(item);
+    items.push(item);
+    
+    // Функция движения, привязанная к элементу
+    item.move = function() {
+        this.angle += this.speed;
+        
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const cx = w / 2;
+        const cy = h * 0.45; 
+        const halfItemW = 140; 
+        const halfItemH = 103;
+        
+        // Расчет границ
+        const maxScaleDown = (h - cy - halfItemH) / 17;
+        const maxScaleUp = (cy - halfItemH) / 12;
+        const maxScaleSide = (w / 2 - halfItemW) / 16;
+        
+        let scale = Math.min(maxScaleDown, maxScaleUp, maxScaleSide, 28);
+        if(scale < 8) scale = 8;
+
+        const t = this.angle;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+        
+        const x = cx + hx * scale - 130; 
+        const y = cy + hy * scale - 93; 
+        
+        this.style.left = x + "px";
+        this.style.top = y + "px";
+        this.style.zIndex = Math.floor(y);
+        
+        this._frame = requestAnimationFrame(this.move.bind(this));
+    };
+    
+    // Запускаем
+    item.move();
+};
+
+// Обновляем resumeMovement
+resumeMovement = function() {
+    items.forEach(i => {
+        if(document.body.contains(i) && i.move) {
+            cancelAnimationFrame(i._frame); // На всякий случай
+            i.move();
+        }
+    });
+};
+
+
+document.getElementById("startBtn").addEventListener("click", function(){
+  this.style.display = "none";
+  shuffle(taskData);
+  for(let i=0; i < taskData.length; i++) {
+    createItem(i, taskData.length);
+  }
+});
+
+function openQuestion() {
+  const box = document.getElementById("questionBox");
+  const qText = document.getElementById("qText");
+  const qOptions = document.getElementById("qOptions");
+  
+  items.forEach(i => i.style.display = "none");
+  
+  const task = taskData[currentTaskIndex];
+  
+  qText.innerHTML = formatTextWithBreaks(task.text);
+  qOptions.innerHTML = "";
+  
+  task.options.forEach((opt, index) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(btn, index, task.correct);
+    qOptions.appendChild(btn);
+  });
+  
+  box.style.display = "flex";
+}
+
+function checkAnswer(btn, index, correctIndex) {
+  if (index === correctIndex) {
+    btn.classList.add("correct-anim");
+    setTimeout(() => {
+      document.getElementById("questionBox").style.display = "none";
+      
+      if(currentItem) {
+        currentItem.remove();
+        items = items.filter(i => i !== currentItem);
+        currentItem = null; 
+      }
+      
+      items.forEach(i => i.style.display = "block");
+      
+      completed++;
+      currentTaskIndex++;
+      
+      if(completed >= taskData.length) {
+        showFinalOverlay();
+      } else {
+        resumeMovement();
+      }
+    }, 600);
+  } else {
+    btn.classList.add("wrong-anim");
+    setTimeout(() => {
+      btn.classList.remove("wrong-anim");
+    }, 400);
+  }
+}
+
+function showFinalOverlay(){
+  const overlay = document.getElementById("finalOverlay");
+  const finalText = document.getElementById("finalText");
+  
+  overlay.style.display = "block"; 
+  launchHeartFireworks();
+}
+
+function launchHeartFireworks(){
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth; 
+  canvas.height = window.innerHeight;
+  document.getElementById('finalOverlay').appendChild(canvas);
+
+  let particles = [];
+  const colors = ['#ff0000', '#ff69b4', '#ff1493', '#ff4500', '#ffd700'];
+
+  for(let i=0; i < 200; i++){
+    particles.push({
+      x: window.innerWidth / 2,
+      y: window.innerHeight,
+      vx: (Math.random() - 0.5) * 15,
+      vy: -Math.random() * 15 - 10,
+      size: Math.random() * 30 + 15, 
+      color: colors[Math.floor(Math.random()*colors.length)],
+      life: 150,
+      gravity: 0.2
+    });
+  }
+  
+  for(let i=0; i < 100; i++){
+    particles.push({
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2,
+      vx: (Math.random() - 0.5) * 20,
+      vy: (Math.random() - 0.5) * 20,
+      size: Math.random() * 30 + 15,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      life: 180,
+      gravity: 0.1
+    });
+  }
+
+  function drawDrawnHeart(x, y, size, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.font = `${size}px "Caveat"`;
+    ctx.fillStyle = color;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("❤", 0, 0); 
+    ctx.restore();
+  }
+
+  function animate(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for(let i=0; i<particles.length; i++){
+      let p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.life--;
+      
+      drawDrawnHeart(p.x, p.y, p.size, p.color);
+      
+      if(p.life <= 0) {
+        particles.splice(i, 1);
+        i--;
+      }
+    }
+    
+    // Если частицы еще есть, продолжаем анимацию
+    if(particles.length > 0) {
+        requestAnimationFrame(animate);
+    } else {
+        // Анимация закончилась - удаляем холст и показываем текст
+        canvas.remove();
+        document.getElementById("finalText").style.opacity = 1;
+    }
+  }
+  animate();
+}
+
+(function() {
+  const wm = "cmFkaWF0ZWFjaGVy"; 
+  const _ = wm.split('').map(c => c.charCodeAt(0)).reduce((a,b)=>a+b,0);
+})();
+
+</script>
+</body>
+</html>
